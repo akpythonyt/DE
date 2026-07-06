@@ -1,5 +1,13 @@
 from pyspark.sql import SparkSession
 from pyspark.sql.types import StructType, StructField, StringType, BooleanType
+import logging
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s"
+)
+
+logger = logging.getLogger(__name__)
 
 spark = (
     SparkSession.builder
@@ -7,7 +15,7 @@ spark = (
     .master("local[*]")
     .getOrCreate()
 )
-
+logger.info("Schema and metadata table creation started...")
 metadata_schema = StructType([
     StructField("table_name", StringType(), False),
     StructField("source_path", StringType(), False),
@@ -18,11 +26,12 @@ metadata_schema = StructType([
     StructField("infer_schema", BooleanType(), False),
 ])
 
+logger.info("Schema creation completed..")
 metadata = [
     (
         "circuits",
         "/Users/arun/Desktop/DE/data/circuits.csv",
-        "/Users/arun/Desktop/DE/delta/circuits",
+        "/Users/arun/Desktop/DE/raw/circuits",
         "csv",
         ",",
         True,
@@ -31,7 +40,7 @@ metadata = [
     (
         "drivers",
         "/Users/arun/Desktop/DE/data/drivers.csv",
-        "/Users/arun/Desktop/DE/delta/drivers",
+        "/Users/arun/Desktop/DE/raw/drivers",
         "csv",
         ",",
         True,
@@ -40,7 +49,7 @@ metadata = [
        (
         "status",
         "/Users/arun/Desktop/DE/data/status.csv",
-        "/Users/arun/Desktop/DE/delta/status.csv",
+        "/Users/arun/Desktop/DE/raw/status",
         "csv",
         ",",
         True,
@@ -49,7 +58,7 @@ metadata = [
      (
         "seasons",
         "/Users/arun/Desktop/DE/data/seasons.csv",
-        "/Users/arun/Desktop/DE/delta/seasons.csv",
+        "/Users/arun/Desktop/DE/raw/seasons",
         "csv",
         ",",
         True,
@@ -58,7 +67,7 @@ metadata = [
     (
         "results",
         "/Users/arun/Desktop/DE/data/results.csv",
-        "/Users/arun/Desktop/DE/delta/results.csv",
+        "/Users/arun/Desktop/DE/raw/results",
         "csv",
         ",",
         True,
@@ -67,7 +76,7 @@ metadata = [
     (
         "races",
         "/Users/arun/Desktop/DE/data/races.csv",
-        "/Users/arun/Desktop/DE/delta/races.csv",
+        "/Users/arun/Desktop/DE/raw/races",
         "csv",
         ",",
         True,
@@ -76,7 +85,7 @@ metadata = [
     (
         "qualifying",
         "/Users/arun/Desktop/DE/data/qualifying.csv",
-        "/Users/arun/Desktop/DE/delta/qualifying.csv",
+        "/Users/arun/Desktop/DE/raw/qualifying",
         "csv",
         ",",
         True,
@@ -85,7 +94,7 @@ metadata = [
     (
         "pitStops",
         "/Users/arun/Desktop/DE/data/pitStops.csv",
-        "/Users/arun/Desktop/DE/delta/pitStops.csv",
+        "/Users/arun/Desktop/DE/raw/pitStops",
         "csv",
         ",",
         True,
@@ -94,7 +103,7 @@ metadata = [
     (
         "lapTimes",
         "/Users/arun/Desktop/DE/data/lapTimes.csv",
-        "/Users/arun/Desktop/DE/delta/lapTimes.csv",
+        "/Users/arun/Desktop/DE/raw/lapTimes",
         "csv",
         ",",
         True,
@@ -103,7 +112,7 @@ metadata = [
     (
         "driverStandings",
         "/Users/arun/Desktop/DE/data/driverStandings.csv",
-        "/Users/arun/Desktop/DE/delta/driverStandings.csv",
+        "/Users/arun/Desktop/DE/raw/driverStandings",
         "csv",
         ",",
         True,
@@ -112,7 +121,7 @@ metadata = [
      (
         "constructorStandings",
         "/Users/arun/Desktop/DE/data/constructorStandings.csv",
-        "/Users/arun/Desktop/DE/delta/constructorStandings.csv",
+        "/Users/arun/Desktop/DE/raw/constructorStandings",
         "csv",
         ",",
         True,
@@ -121,7 +130,7 @@ metadata = [
       (
         "constructors",
         "/Users/arun/Desktop/DE/data/constructors.csv",
-        "/Users/arun/Desktop/DE/delta/constructors.csv",
+        "/Users/arun/Desktop/DE/raw/constructors",
         "csv",
         ",",
         True,
@@ -130,7 +139,7 @@ metadata = [
     (
         "constructorResults",
         "/Users/arun/Desktop/DE/data/constructorResults.csv",
-        "/Users/arun/Desktop/DE/delta/constructorResults.csv",
+        "/Users/arun/Desktop/DE/raw/constructorResults",
         "csv",
         ",",
         True,
@@ -152,10 +161,4 @@ metadata_path = "/Users/arun/Desktop/DE/metadata/configtables/meta_data_table"
     .mode("overwrite")
     .save(metadata_path)
 )
-metadata_df = (
-    spark.read
-    .format("parquet")
-    .load(metadata_path)
-)
-
-metadata_df.show(truncate=False)
+logger.info(f"Metadata table created and saved at: {metadata_path}..")
