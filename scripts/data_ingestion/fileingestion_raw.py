@@ -22,7 +22,7 @@ metadata_df = spark.read.parquet(
 logger.info(f"Metadata table loaded successfully. Total tables: {metadata_df.count()}")
 
 
-def create_parquet(source_path, target_path, header=True, infer_schema=True):
+def create_parquet(source_path, target_path, header, infer_schema):
 
     logger.info(f"Reading source file: {source_path}")
 
