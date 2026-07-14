@@ -24,6 +24,7 @@ metadata_schema = StructType([
     StructField("delimiter", StringType(), False),
     StructField("header", BooleanType(), False),
     StructField("infer_schema", BooleanType(), False),
+    StructField("primary_key", StringType(), False),
 ])
 
 logger.info("Schema creation completed..")
@@ -36,6 +37,7 @@ metadata = [
         ",",
         True,
         True,
+        "circuitId"
     ),
     (
         "drivers",
@@ -45,6 +47,7 @@ metadata = [
         ",",
         True,
         True,
+        "driverId"
     ),
        (
         "status",
@@ -54,6 +57,7 @@ metadata = [
         ",",
         True,
         True,
+        "statusId"
     ),
      (
         "seasons",
@@ -63,6 +67,7 @@ metadata = [
         ",",
         True,
         True,
+        "seasonId"
     ),
     (
         "results",
@@ -72,6 +77,7 @@ metadata = [
         ",",
         True,
         True,
+        "resultId,raceId,driverId,constructorId"
     ),
     (
         "races",
@@ -81,6 +87,7 @@ metadata = [
         ",",
         True,
         True,
+        "raceId,circuitId"
     ),
     (
         "qualifying",
@@ -90,6 +97,7 @@ metadata = [
         ",",
         True,
         True,
+        "qualifyId,raceId,driverId,constructorId"
     ),
     (
         "pitStops",
@@ -99,6 +107,7 @@ metadata = [
         ",",
         True,
         True,
+        "raceId,driverId"
     ),
     (
         "lapTimes",
@@ -108,6 +117,7 @@ metadata = [
         ",",
         True,
         True,
+        "raceId,driverId"
     ),
     (
         "driverStandings",
@@ -117,6 +127,7 @@ metadata = [
         ",",
         True,
         True,
+        "driverStandingsId,raceId,driverId"
     ),
      (
         "constructorStandings",
@@ -126,6 +137,7 @@ metadata = [
         ",",
         True,
         True,
+        "constructorStandingId"
     ),
       (
         "constructors",
@@ -135,6 +147,7 @@ metadata = [
         ",",
         True,
         True,
+        "constructorStandingsId,raceId,constructorId"
     ),
     (
         "constructorResults",
@@ -144,6 +157,7 @@ metadata = [
         ",",
         True,
         True,
+        "constructorResultId,raceId,constructorId",
     )
     
 
