@@ -1,4 +1,6 @@
 import logging
+import os
+
 from scripts.data_transformation.file_transformation_cleansed import (
     get_transformed_dataframes,
 )
@@ -6,8 +8,10 @@ from scripts.data_transformation.file_transformation_cleansed import (
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-
-cPATH = "/Users/arun/Desktop/DE/cleansed"
+CLEANSED_PATH = os.environ.get(
+    "CLEANSED_PATH",
+    "cleansed"
+)
 
 
 def load_cleansed_data():
@@ -18,7 +22,7 @@ def load_cleansed_data():
 
     for table_name, df in transformed_dataframes.items():
 
-        output_path = f"{cPATH}/{table_name}"
+        output_path = os.path.join(CLEANSED_PATH, table_name)
 
         logger.info(f"Writing {table_name} to {output_path}")
 

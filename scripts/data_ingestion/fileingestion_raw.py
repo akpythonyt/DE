@@ -1,6 +1,6 @@
 import logging
-#from pyspark.sql import SparkSession
-from scripts.sparkconfig.spark_session import get_spark
+from pyspark.sql import SparkSession
+spark = SparkSession.builder.appName("Data_ingestion").getOrCreate()
 
 # Configure logging
 logging.basicConfig(
@@ -10,13 +10,22 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
-spark = get_spark()
-
 logger.info("Reading metadata table...")
 
-metadata_df = spark.read.parquet(
-    "/Users/arun/Desktop/DE/metadata/configtables/meta_data_table"
+import os
+
+METADATA_PATH = os.environ.get(
+    "METADATA_PATH",
+    "metadata/configtables/meta_data_table"
 )
+
+logger.info(f"Reading metadata from: {METADATA_PATH}")
+
+metadata_df = spark.read.parquet(METADATA_PATH)
+
+# metadata_df = spark.read.parquet(
+#     "/Users/arun/Desktop/DE/metadata/configtables/meta_data_table"
+# )
 
 logger.info(f"Metadata table loaded successfully. Total tables: {metadata_df.count()}")
 
