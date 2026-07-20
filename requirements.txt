@@ -1,0 +1,3 @@
+apache-airflow==3.3.0
+databricks_connect==16.1.3
+pyspark==4.0.0
