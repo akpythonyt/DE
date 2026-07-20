@@ -1,71 +1,75 @@
 import logging
-from pyspark.sql import SparkSession
+from scripts.sparkconfig.spark_session import get_spark
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
-spark = SparkSession.builder \
-    .appName("DE") \
-    .getOrCreate()
-logger.info("Reading raw table...")
-metadata_df = spark.read.parquet(
-    "/Users/arun/Desktop/DE/metadata/configtables/meta_data_table"
-)
 
-metadata = metadata_df.collect()
-
-dataframes = {}
-
-for row in metadata:
-    table_name = row["table_name"]
-    path = row["target_path"]
-
-    dataframes[table_name] = spark.read.parquet(path)
+spark = get_spark()
 
 
-#Dummy transformation 1
-constructors_df = dataframes["constructors"]
-constructorResults_df = dataframes["constructorResults"]
+def get_transformed_dataframes():
+    logger.info("Reading raw tables...")
 
-
-#constructors and constructorResults
-result_df = (
-    constructors_df.alias("src")
-    .join(
-        constructorResults_df.alias("tgt"),
-        (constructors_df["constructorId"] == constructorResults_df["constructorId"]),
-        "left"
+    metadata_df = spark.read.parquet(
+        "/Users/arun/Desktop/DE/metadata/configtables/meta_data_table"
     )
-)
-constructordata_df=result_df.drop(constructorResults_df["constructorId"])
 
-#Dummy transformation 2
+    metadata = metadata_df.collect()
 
-laptiming_df = dataframes["lapTimes"]
-pitstops_df = dataframes["pitStops"]
+    dataframes = {}
 
-result_df = (
-    pitstops_df.alias("src")
-    .join(
-        laptiming_df.alias("tgt"),
-        (pitstops_df["raceId"] == laptiming_df["raceId"]) & (pitstops_df["driverId"] == laptiming_df["driverId"]),
-        "left"
+    for row in metadata:
+        table_name = row["table_name"]
+        path = row["target_path"]
+        dataframes[table_name] = spark.read.parquet(path)
+
+#dummy transformation 1
+    constructors_df = dataframes["constructors"]
+    constructorResults_df = dataframes["constructorResults"]
+
+    constructordata_df = (
+        constructors_df.alias("src")
+        .join(
+            constructorResults_df.alias("tgt"),
+            constructors_df["constructorId"] == constructorResults_df["constructorId"],
+            "left",
+        )
+        .drop(constructorResults_df["constructorId"])
     )
-)
-lap_pit_data=result_df.drop(laptiming_df["raceId"], laptiming_df["driverId"])
 
-#Dummy transformation 3
+#dummy transformation 2
+    laptiming_df = dataframes["lapTimes"]
+    pitstops_df = dataframes["pitStops"]
 
-circuits_df = dataframes["circuits"]
-races_df = dataframes["races"]
-
-result_df = (
-    circuits_df.alias("src")
-    .join(
-        races_df.alias("tgt"),
-        circuits_df["circuitId"] == races_df["circuitId"],
-        "left"
+    lap_pit_data = (
+        pitstops_df.alias("src")
+        .join(
+            laptiming_df.alias("tgt"),
+            (pitstops_df["raceId"] == laptiming_df["raceId"]) &
+            (pitstops_df["driverId"] == laptiming_df["driverId"]),
+            "left",
+        )
+        .drop(laptiming_df["raceId"], laptiming_df["driverId"],laptiming_df["lap"],laptiming_df["milliseconds"],laptiming_df["time"])
     )
-)
-circuits_races_data=result_df.drop(races_df["circuitId"]).show(1)
 
-logger.info("Transformation completed...")
+#dummy transformation 3
+    circuits_df = dataframes["circuits"]
+    races_df = dataframes["races"]
+
+    circuits_races_data = (
+        circuits_df.alias("src")
+        .join(
+            races_df.alias("tgt"),
+            circuits_df["circuitId"] == races_df["circuitId"],
+            "left",
+        )
+        .drop(races_df["circuitId"],races_df["name"],races_df["url"])
+    )
+
+    logger.info("Transformation completed...")
+
+    return {
+        "constructordata": constructordata_df,
+        "lap_pit_data": lap_pit_data,
+        "circuits_races_data": circuits_races_data,
+    }
