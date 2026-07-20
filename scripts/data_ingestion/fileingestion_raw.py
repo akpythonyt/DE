@@ -1,5 +1,6 @@
 import logging
-from pyspark.sql import SparkSession
+#from pyspark.sql import SparkSession
+from scripts.sparkconfig.spark_session import get_spark
 
 # Configure logging
 logging.basicConfig(
@@ -9,9 +10,7 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
-spark = SparkSession.builder \
-    .appName("DE") \
-    .getOrCreate()
+spark = get_spark()
 
 logger.info("Reading metadata table...")
 
