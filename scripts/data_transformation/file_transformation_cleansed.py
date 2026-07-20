@@ -1,18 +1,28 @@
 import logging
-from scripts.sparkconfig.spark_session import get_spark
+from pyspark.sql import SparkSession
+
+#from scripts.data_ingestion.fileingestion_raw import METADATA_PATH
+spark = SparkSession.builder.appName("Data_ingestion").getOrCreate()
+
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-spark = get_spark()
+spark = SparkSession.builder.appName("Data_Transformation").getOrCreate()
 
 
 def get_transformed_dataframes():
     logger.info("Reading raw tables...")
+    import os
 
-    metadata_df = spark.read.parquet(
-        "/Users/arun/Desktop/DE/metadata/configtables/meta_data_table"
-    )
+    METADATA_PATH = os.environ.get(
+    "METADATA_PATH",
+    "metadata/configtables/meta_data_table"
+)
+
+    logger.info(f"Reading metadata from: {METADATA_PATH}")
+
+    metadata_df = spark.read.parquet(METADATA_PATH)
 
     metadata = metadata_df.collect()
 
